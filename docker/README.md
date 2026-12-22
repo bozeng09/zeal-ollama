@@ -29,13 +29,15 @@ Zeal 运行中新增示例后，退出应用并重新启动。模型和桌面数
 - 在文档中选择一段英文，右键单击 **Translate Selection with Ollama**。关闭弹窗会取消请求。
 - 右键单击文档空白处，选择 **Translate Page with Ollama**。再次右键可取消翻译或选择 **Show Original Page** 还原。
 - 在 **Ctrl+, → Ollama** 中填写服务器根地址、模型名。Compose 默认使用 `http://ollama:11434` 和 `qwen3:4b`。
-  首次读取时使用环境变量 OLLAMA_URL 与 OLLAMA_MODEL，保存过的偏好优先。模型需支持 Ollama JSON 结构化输出。
+  首次读取时使用环境变量 OLLAMA_URL 与 OLLAMA_MODEL，保存过的偏好优先。TranslateGemma 使用英译简中提示词并接收纯文本，其他模型需支持 Ollama JSON 结构化输出。
+- Ollama 请求遵循 **Preferences → Network** 的代理设置。使用 SOCKS5 时填写可从 Zeal 所在环境访问的代理地址和端口。
+  普通 Compose 容器里的 127.0.0.1 指向容器自身。在宿主机直接运行 Arch 安装包时可使用本机代理。
 - 仅在手动触发时向指定服务器发送所选文字或页面段落。只填写可信地址。
   默认不向宿主机发布推理端口。原文哈希与译文保存在容器的
   `~/.cache/Zeal/Zeal/translations.sqlite`，译文为明文，按服务器、模型和请求内容区分。
 - 整页翻译按顺序处理可见的英文标题、段落、列表和表格等常见节点。独立代码块不参与翻译，
   行内代码随段落提供给模型，原文节点保留。超出 8000 个字符的单段跳过，可分段划词。
-  动态加载的内容需还原后重新翻译。请求最长等待 120 秒。
+  动态加载的内容需还原后重新翻译。连接阶段最多等待 10 秒，每次请求总时限 120 秒。
 
 ## 测试和打包
 

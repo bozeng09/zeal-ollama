@@ -377,7 +377,7 @@ void SettingsDialog::saveSettings()
     settings->ollamaModel = ui->ollamaModelEdit->text().trimmed();
 
     settings->proxyHost = ui->proxyHostEdit->text();
-    settings->proxyPort = ui->proxyPortEdit->text().toUShort();
+    settings->proxyPort = static_cast<quint16>(ui->proxyPortEdit->value());
     settings->proxyAuthenticate = ui->proxyRequiresAuthCheckBox->isChecked();
     settings->proxyUserName = ui->proxyUsernameEdit->text();
     settings->proxyPassword = ui->proxyPasswordEdit->text();

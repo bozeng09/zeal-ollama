@@ -660,7 +660,7 @@
        <item row="0" column="0" colspan="2">
         <widget class="QLabel" name="ollamaInfo">
          <property name="wordWrap"><bool>true</bool></property>
-         <property name="text"><string>Translate into Simplified Chinese. Selected text or page paragraphs are sent to this server only when you request translation. Use a trusted local server. Translations are cached on disk.</string></property>
+         <property name="text"><string>Translate into Simplified Chinese. Selected text or page paragraphs are sent to this server only when you request translation. Requests use the proxy settings in Network. Use a trusted server and proxy. Translations are cached on disk.</string></property>
         </widget>
        </item>
        <item row="1" column="0"><widget class="QLabel" name="ollamaUrlLabel"><property name="text"><string>Server URL</string></property></widget></item>

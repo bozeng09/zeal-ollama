@@ -1,7 +1,7 @@
 # Copyright (C) Zeal Ollama contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 pkgname=zeal-ollama
-pkgver=0.9.3.dev.12
+pkgver=0.9.3.dev.13
 pkgrel=1
 pkgdesc='Offline documentation browser with local Ollama translation'
 arch=(x86_64)

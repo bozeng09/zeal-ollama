@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ollamaclient.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QNetworkProxy>
+#include <QScopeGuard>
 #include <QStandardPaths>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -67,6 +70,57 @@ private slots:
         another.translate(url, u"other"_s, text, done);
         QTRY_VERIFY(!error.isEmpty());
         QVERIFY(result.isEmpty());
+    }
+
+    void translateGemmaViaSocks5()
+    {
+        QTcpServer proxy;
+        QVERIFY(proxy.listen(QHostAddress::LocalHost));
+        const QNetworkProxy original = QNetworkProxy::applicationProxy();
+        const auto restore = qScopeGuard([original] {
+            QNetworkProxy::setApplicationProxy(original);
+        });
+        OllamaClient client;
+        QNetworkProxy::setApplicationProxy(
+            QNetworkProxy(QNetworkProxy::Socks5Proxy, u"127.0.0.1"_s, proxy.serverPort()));
+        const QString text = QUuid::createUuid().toString();
+        QString result, error;
+        client.translate(QUrl(u"http://192.0.2.1:11434"_s),
+                         u"translategemma:4b"_s,
+                         text,
+                         [&](const QString &value, const QString &message) {
+            result = value;
+            error = message;
+        });
+
+        QTRY_VERIFY(proxy.hasPendingConnections());
+        auto *socket = proxy.nextPendingConnection();
+        QTRY_VERIFY(socket->bytesAvailable() >= 3);
+        const QByteArray greeting = socket->readAll();
+        QCOMPARE(greeting.at(0), char(5));
+        socket->write(QByteArray::fromHex("0500"));
+        QTRY_VERIFY(socket->bytesAvailable() >= 10);
+        const auto connectRequest = socket->readAll();
+        QVERIFY(connectRequest.startsWith(QByteArray::fromHex("050100")));
+        socket->write(QByteArray::fromHex("050000017f0000011f90"));
+        QTRY_VERIFY(socket->peek(socket->bytesAvailable()).contains(text.toUtf8()));
+        const QByteArray request = socket->readAll();
+        QVERIFY(request.startsWith("POST /api/chat HTTP"));
+        const auto json = QJsonDocument::fromJson(request.mid(request.indexOf("\r\n\r\n") + 4)).object();
+        QCOMPARE(json.value(u"model"_s).toString(), u"translategemma:4b"_s);
+        QVERIFY(!json.contains(u"format"_s));
+        QVERIFY(!json.contains(u"think"_s));
+        const QJsonArray messages = json.value(u"messages"_s).toArray();
+        QCOMPARE(messages.size(), 1);
+        QCOMPARE(messages.at(0).toObject().value(u"role"_s).toString(), u"user"_s);
+        QVERIFY(messages.at(0).toObject().value(u"content"_s).toString().endsWith(text));
+        const QByteArray body = R"({"message":{"content":"测试译文"},"done":true})";
+        socket->write("HTTP/1.1 200 OK\r\nContent-Length: " + QByteArray::number(body.size())
+                      + "\r\nConnection: close\r\n\r\n" + body);
+        socket->disconnectFromHost();
+        QTRY_VERIFY(!result.isEmpty() || !error.isEmpty());
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(result, u"测试译文"_s);
     }
 
     void malformedResponse()
