@@ -1,0 +1,41 @@
+# Copyright (C) Zeal Ollama contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: zeal-ollama
+x-common: &common
+  image: zeal-ollama-dev
+  build:
+    context: docker
+    dockerfile: Dockerfile.dev
+  init: true
+  shm_size: 2gb
+  environment:
+    DISPLAY: ":99"
+    CMAKE_BUILD_PARALLEL_LEVEL: "${JOBS:-3}"
+    OLLAMA_URL: http://ollama:11434
+    OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen3:4b}"
+    QTWEBENGINE_CHROMIUM_FLAGS: "--disable-gpu"
+    LANG: C.UTF-8
+  volumes:
+    - .:/workspace
+services:
+  zeal-dev:
+    <<: *common
+    ports:
+      - "127.0.0.1:${NOVNC_PORT:-6080}:6080"
+    volumes:
+      - .:/workspace
+      - desktop:/home/ubuntu
+    command: ["bash", "docker/desktop.sh"]
+  ollama:
+    image: ollama/ollama@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
+    volumes:
+      - models:/root/.ollama
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+  zeal-test:
+    <<: *common
+    profiles: [test]
+    command: ["xvfb-run", "-a", "just", "test"]
+volumes:
+  desktop:
+  models:

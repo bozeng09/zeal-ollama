@@ -40,6 +40,7 @@ WebControl::WebControl(QWidget *parent)
 
     m_webView = new WebView();
     setFocusProxy(m_webView);
+    connect(m_webView, &WebView::translationRequested, this, &WebControl::translationRequested);
 
     connect(m_webView->page(), &QWebEnginePage::linkHovered, this, [this](const QString &link) {
         if (Core::NetworkAccessManager::isLocalUrl(QUrl(link))) {

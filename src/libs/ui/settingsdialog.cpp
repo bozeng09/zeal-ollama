@@ -285,6 +285,9 @@ void SettingsDialog::loadSettings()
         break;
     }
 
+    ui->ollamaUrlEdit->setText(settings->ollamaUrl);
+    ui->ollamaModelEdit->setText(settings->ollamaModel);
+
     ui->proxyHostEdit->setText(settings->proxyHost);
     ui->proxyPortEdit->setValue(settings->proxyPort);
     ui->proxyRequiresAuthCheckBox->setChecked(settings->proxyAuthenticate);
@@ -369,6 +372,9 @@ void SettingsDialog::saveSettings()
             settings->proxyType = Core::Settings::ProxyType::Http;
         }
     }
+
+    settings->ollamaUrl = ui->ollamaUrlEdit->text().trimmed();
+    settings->ollamaModel = ui->ollamaModelEdit->text().trimmed();
 
     settings->proxyHost = ui->proxyHostEdit->text();
     settings->proxyPort = ui->proxyPortEdit->text().toUShort();

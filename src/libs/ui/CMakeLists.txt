@@ -20,7 +20,7 @@ add_library(Ui STATIC
     ${Ui_FORMS} # For Qt Creator.
 )
 
-target_link_libraries(Ui PRIVATE Browser Sidebar QxtGlobalShortcut Widgets Registry Util)
+target_link_libraries(Ui PRIVATE Browser Sidebar QxtGlobalShortcut Widgets Registry Util Translation)
 
 zeal_attach_qt_pch(Ui <QDialog> <QWidget>)
 

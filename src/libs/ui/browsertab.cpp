@@ -17,12 +17,17 @@
 #include <registry/docsetregistry.h>
 #include <registry/searchquery.h>
 
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QLabel>
 #include <QMenu>
+#include <QPlainTextEdit>
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QWebEngineHistory>
 #include <QWidgetAction>
+
+#include <translation/ollamaclient.h>
 
 #include <ranges>
 
@@ -44,6 +49,34 @@ BrowserTab::BrowserTab(SearchSidebar *sidebarToClone, QWidget *parent)
 {
     // Setup WebControl.
     m_webControl = new Browser::WebControl(this);
+    connect(m_webControl, &Browser::WebControl::translationRequested, this, [this](const QString &text) {
+        auto *dialog = new QDialog(this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->setWindowTitle(tr("Ollama translation"));
+        dialog->resize(520, 300);
+        auto *layout = new QVBoxLayout(dialog);
+        auto *source = new QPlainTextEdit(text, dialog);
+        source->setReadOnly(true);
+        auto *output = new QPlainTextEdit(dialog);
+        output->setReadOnly(true);
+        output->setPlaceholderText(tr("Translating…"));
+        auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, dialog);
+        layout->addWidget(source);
+        layout->addWidget(output);
+        layout->addWidget(buttons);
+        connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+        connect(m_webControl, &Browser::WebControl::urlChanged, dialog, &QDialog::reject);
+        auto *client = new Translation::OllamaClient(dialog);
+        connect(dialog, &QDialog::finished, client, &Translation::OllamaClient::cancel);
+        const auto *settings = Core::Application::instance()->settings();
+        client->translate(QUrl(settings->ollamaUrl),
+                          settings->ollamaModel,
+                          text,
+                          [output](const QString &result, const QString &error) {
+            output->setPlainText(error.isEmpty() ? result : error);
+        });
+        dialog->open();
+    });
     connect(m_webControl, &Browser::WebControl::titleChanged, this, &BrowserTab::titleChanged);
     connect(m_webControl, &Browser::WebControl::urlChanged, this, [this](const QUrl &url) {
         emit iconChanged(docsetIcon(url));

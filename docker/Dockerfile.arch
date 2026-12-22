@@ -1,0 +1,23 @@
+# Copyright (C) Zeal Ollama contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+FROM archlinux:latest AS base
+RUN --mount=type=cache,id=zeal-arch-pacman,target=/var/cache/pacman/pkg \
+    pacman -Sy --noconfirm --needed archlinux-keyring && \
+    pacman -Su --noconfirm --needed xorg-server-xvfb xorg-xauth xdotool ttf-dejavu && \
+    useradd -m -u 1000 builder
+
+FROM base AS build
+RUN --mount=type=cache,id=zeal-arch-pacman,target=/var/cache/pacman/pkg \
+    pacman -S --noconfirm --needed base-devel cmake extra-cmake-modules git ninja vulkan-headers \
+    qt6-base qt6-svg qt6-webengine qt6-webchannel qt6-declarative tomlplusplus xcb-util-keysyms hicolor-icon-theme
+USER builder
+WORKDIR /home/builder
+
+FROM base AS verify
+RUN --mount=type=cache,id=zeal-arch-pacman,target=/var/cache/pacman/pkg \
+    --mount=from=packages,target=/packages \
+    cd /packages && sha256sum -c SHA256SUMS && \
+    pacman -U --noconfirm "./$(cut -c67- SHA256SUMS)" && \
+    pacman -Qkk zeal-ollama && test -f /usr/share/applications/org.zealdocs.zeal.desktop
+USER builder
+WORKDIR /home/builder

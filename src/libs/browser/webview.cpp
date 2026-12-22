@@ -4,10 +4,12 @@
 
 #include "webview.h"
 
+#include "pagetranslator.h"
 #include "webcontrol.h"
 #include "webpage.h"
 
 #include <core/application.h>
+#include <core/networkaccessmanager.h>
 #include <core/settings.h>
 #include <ui/browsertab.h>
 #include <ui/mainwindow.h>
@@ -33,6 +35,7 @@ WebView::WebView(QWidget *parent)
     : QWebEngineView(parent)
 {
     setPage(new WebPage(this));
+    m_translator = new PageTranslator(this);
 
     applyDefaultZoom();
 
@@ -192,6 +195,13 @@ void WebView::contextMenuEvent(QContextMenuEvent *event)
         copyAction->setIcon(
             WidgetUi::IconHelper::fromTheme(QStringLiteral("edit-copy"), QStringLiteral(":/icons/tabler/copy.svg")));
         m_contextMenu->addAction(copyAction);
+        m_contextMenu->addAction(tr("Translate Selection with Ollama"), this, [this, selectedText]() {
+            emit translationRequested(selectedText);
+        });
+    }
+
+    if (Core::NetworkAccessManager::isLocalUrl(url()) && url().scheme() != QLatin1String("qrc")) {
+        m_contextMenu->addAction(m_translator->actionText(), m_translator, &PageTranslator::toggle);
     }
 
     if (!linkUrl.isValid() && url().scheme() != QLatin1String("qrc")) {

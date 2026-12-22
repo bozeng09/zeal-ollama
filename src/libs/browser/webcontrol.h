@@ -54,6 +54,7 @@ signals:
     void titleChanged(const QString &title);
     void urlChanged(const QUrl &url);
     void zoomLevelChanged();
+    void translationRequested(const QString &text);
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;

@@ -7,6 +7,7 @@
         <file alias="zeal-tray-template.svg">resources/zeal-tray-template.svg</file>
     </qresource>
     <qresource prefix="/browser">
+        <file alias="translate.js">resources/browser/translate.js</file>
         <file alias="new-tab.html">resources/browser/new-tab.html</file>
         <file alias="not-found.html">resources/browser/not-found.html</file>
         <file alias="styles/highlight.css">resources/browser/styles/highlight.css</file>

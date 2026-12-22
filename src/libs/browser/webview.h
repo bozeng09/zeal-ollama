@@ -10,6 +10,8 @@
 
 namespace Zeal::Browser {
 
+class PageTranslator;
+
 class WebView final : public QWebEngineView
 {
     Q_OBJECT
@@ -33,6 +35,7 @@ public:
 
 signals:
     void zoomLevelChanged();
+    void translationRequested(const QString &text);
 
 protected:
     QWebEngineView *createWindow(QWebEnginePage::WebWindowType type) override;
@@ -43,6 +46,7 @@ private:
     bool handleMouseReleaseEvent(QMouseEvent *event);
     bool handleWheelEvent(QWheelEvent *event);
 
+    PageTranslator *m_translator = nullptr;
     QMenu *m_contextMenu = nullptr;
     QUrl m_clickedLink;
     // Invalid index, so the first setZoomLevel() is never skipped.

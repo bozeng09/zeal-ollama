@@ -1,4 +1,5 @@
 add_library(Browser STATIC
+    pagetranslator.cpp
     searchtoolbar.cpp
     settings.cpp
     urlrequestinterceptor.cpp
@@ -9,6 +10,6 @@ add_library(Browser STATIC
 )
 
 find_package(Qt6 COMPONENTS WebChannel WebEngineWidgets REQUIRED)
-target_link_libraries(Browser PRIVATE Widgets Qt6::WebChannel Qt6::WebEngineWidgets)
+target_link_libraries(Browser PRIVATE Widgets Translation Qt6::WebChannel Qt6::WebEngineWidgets)
 
 zeal_attach_qt_pch(Browser <QWidget>)

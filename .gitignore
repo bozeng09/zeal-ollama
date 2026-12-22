@@ -44,3 +44,6 @@ CMakeUserPresets.json
 
 # DotENV
 .env
+
+# Local Linux packages
+/dist/

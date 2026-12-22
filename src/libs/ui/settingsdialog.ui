@@ -654,6 +654,21 @@
        </item>
       </layout>
      </widget>
+     <widget class="QWidget" name="ollamaTab">
+      <attribute name="title"><string>Ollama</string></attribute>
+      <layout class="QFormLayout" name="ollamaLayout">
+       <item row="0" column="0" colspan="2">
+        <widget class="QLabel" name="ollamaInfo">
+         <property name="wordWrap"><bool>true</bool></property>
+         <property name="text"><string>Translate into Simplified Chinese. Selected text or page paragraphs are sent to this server only when you request translation. Use a trusted local server. Translations are cached on disk.</string></property>
+        </widget>
+       </item>
+       <item row="1" column="0"><widget class="QLabel" name="ollamaUrlLabel"><property name="text"><string>Server URL</string></property></widget></item>
+       <item row="1" column="1"><widget class="QLineEdit" name="ollamaUrlEdit"><property name="placeholderText"><string>http://127.0.0.1:11434</string></property></widget></item>
+       <item row="2" column="0"><widget class="QLabel" name="ollamaModelLabel"><property name="text"><string>Model</string></property></widget></item>
+       <item row="2" column="1"><widget class="QLineEdit" name="ollamaModelEdit"><property name="placeholderText"><string>qwen3:4b</string></property></widget></item>
+      </layout>
+     </widget>
      <widget class="QWidget" name="networkTab">
       <attribute name="title">
        <string>Network</string>

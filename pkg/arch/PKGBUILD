@@ -1,0 +1,32 @@
+# Copyright (C) Zeal Ollama contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+pkgname=zeal-ollama
+pkgver=0.9.3.dev.12
+pkgrel=1
+pkgdesc='Offline documentation browser with local Ollama translation'
+arch=(x86_64)
+url='https://github.com/bozeng09/zeal-ollama'
+license=(GPL-3.0-or-later)
+depends=(glibc libgcc libstdc++ hicolor-icon-theme libarchive libx11 libxcb libxkbcommon
+         qt6-base qt6-declarative qt6-svg qt6-webchannel qt6-webengine sqlite tomlplusplus xcb-util-keysyms zlib)
+makedepends=(cmake extra-cmake-modules git ninja vulkan-headers)
+checkdepends=(xorg-server-xvfb xorg-xauth ttf-dejavu)
+optdepends=('ollama: run a local translation server' 'noto-fonts-cjk: display Chinese translations')
+provides=("zeal=$pkgver")
+conflicts=(zeal)
+options=(!debug !lto)
+
+build() {
+    cmake -S /project -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=ON
+    cmake --build build
+}
+
+check() {
+    xvfb-run -a ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    install -Dm644 /project/COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

@@ -96,6 +96,10 @@ public:
     Q_ENUM(RenderingBackend)
     RenderingBackend renderingBackend = RenderingBackend::Automatic;
 
+    // Translation
+    QString ollamaUrl;
+    QString ollamaModel;
+
     // Network
     enum class ProxyType : unsigned int {
         None = 0,

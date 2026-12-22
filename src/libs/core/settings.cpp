@@ -40,6 +40,7 @@ constexpr auto GroupGlobalShortcuts = "global_shortcuts"_L1;
 constexpr auto GroupSearch = "search"_L1;
 constexpr auto GroupTabs = "tabs"_L1;
 constexpr auto GroupInternal = "internal"_L1;
+constexpr auto GroupOllama = "ollama"_L1;
 constexpr auto GroupProxy = "proxy"_L1;
 } // namespace
 
@@ -246,6 +247,16 @@ void Settings::load()
     isSmoothScrollingEnabled = settings->value(QStringLiteral("smooth_scrolling"), true).toBool();
     settings->endGroup();
 
+    settings->beginGroup(GroupOllama);
+    ollamaUrl = settings
+                    ->value(QStringLiteral("url"),
+                            qEnvironmentVariable("OLLAMA_URL", QStringLiteral("http://127.0.0.1:11434")))
+                    .toString();
+    ollamaModel = settings
+                      ->value(QStringLiteral("model"), qEnvironmentVariable("OLLAMA_MODEL", QStringLiteral("qwen3:4b")))
+                      .toString();
+    settings->endGroup();
+
     settings->beginGroup(GroupProxy);
     proxyType = settings->value(QStringLiteral("type"), QVariant::fromValue(ProxyType::System)).value<ProxyType>();
     proxyHost = settings->value(QStringLiteral("host")).toString();
@@ -346,6 +357,11 @@ void Settings::save()
     settings->setValue(QStringLiteral("external_link_policy"), QVariant::fromValue(externalLinkPolicy));
     settings->setValue(QStringLiteral("smooth_scrolling"), isSmoothScrollingEnabled);
     settings->setValue(QStringLiteral("rendering_backend"), QVariant::fromValue(renderingBackend));
+    settings->endGroup();
+
+    settings->beginGroup(GroupOllama);
+    settings->setValue(QStringLiteral("url"), ollamaUrl);
+    settings->setValue(QStringLiteral("model"), ollamaModel);
     settings->endGroup();
 
     settings->beginGroup(GroupProxy);
